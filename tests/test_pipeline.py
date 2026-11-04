@@ -97,3 +97,12 @@ def test_feature_matrix_columns_do_not_depend_on_values_present():
     assert matrix["StoreType_a"].eq(1).all()
     assert "Customers" not in matrix.columns
     assert len(matrix) == len(df)
+
+
+def test_store_level_features_ignore_test_period_sales():
+    sales = [100.0] * 10
+    baseline = add_features(build_dataset(make_train(sales=sales), make_store()))
+    sales[9] = 500.0  # a test-period day (the last 2 of 10 dates are test)
+    changed = add_features(build_dataset(make_train(sales=sales), make_store()))
+    for column in ["store_mean_sales", "store_dow_mean_sales"]:
+        assert baseline[column].equals(changed[column])

@@ -13,9 +13,19 @@ SAMPLE_REFERENCE = 30  # promo days at which sample confidence is treated as ful
 MIN_SAMPLE = 10  # below this a store is flagged and gets provisional guidance
 
 
+CLIP_QUANTILES = (0.05, 0.95)
+
+
 def _minmax(series):
-    span = series.max() - series.min()
-    return (series - series.min()) / span if span > 0 else series * 0.0
+    """Min-max to [0, 1] after clipping at the 5th and 95th percentile.
+
+    Without clipping, a few extreme stores stretch the range and push every other
+    store toward the same score.
+    """
+    low, high = series.quantile(CLIP_QUANTILES[0]), series.quantile(CLIP_QUANTILES[1])
+    clipped = series.clip(low, high)
+    span = high - low
+    return (clipped - low) / span if span > 0 else series * 0.0
 
 
 def tier(adi):

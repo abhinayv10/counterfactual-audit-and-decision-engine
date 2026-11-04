@@ -14,6 +14,8 @@ NUMERIC_FEATURES = [
     "sales_last_7d_avg",
     "promo_last_30d_count",
     "competition_open_months",
+    "store_mean_sales",
+    "store_dow_mean_sales",
 ]
 CATEGORIES = {
     "StoreType": ["a", "b", "c", "d"],
@@ -42,6 +44,15 @@ def add_features(df):
         df["Date"].dt.month - df["CompetitionOpenSinceMonth"]
     )
     df["competition_open_months"] = months_open.clip(lower=0)
+
+    # Store-level history from training dates only, so test-period sales cannot leak in.
+    # Without it the model cannot tell stores apart beyond type and assortment.
+    train = df[~df["is_test"]] if "is_test" in df else df
+    store_mean = train.groupby("Store")["SalesCapped"].mean()
+    store_dow_mean = train.groupby(["Store", "day_of_week"])["SalesCapped"].mean()
+    df["store_mean_sales"] = df["Store"].map(store_mean)
+    keys = pd.MultiIndex.from_arrays([df["Store"], df["day_of_week"]])
+    df["store_dow_mean_sales"] = store_dow_mean.reindex(keys).to_numpy()
     return df
 
 

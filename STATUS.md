@@ -11,29 +11,26 @@ Checkpoint: 2026-11-04. The spec is `CADE_Report_235890284.pdf`, a phase 1 repor
 | `cade/features.py` (features, one-hot matrix) | Written, tested on small fixtures only; deprecation warning fixed |
 | `tests/test_pipeline.py` | 8 passed (the failing test now disables the cap with `cap_quantile=1.0`) |
 | `.venv` | Installed (xgboost 3.4.1, pandas 3.1.0, scikit-learn 1.9.1, streamlit 1.66.1, shap 0.54.1) |
-| Rossmann data (`data/raw/`) | **Not downloaded**: needs you, see step 2 |
-| `cade/model.py`, `cade/audit.py`, `cade/adi.py` (ADI + Decision Engine), `run_pipeline.py` | Written, tested on synthetic data only (17 tests pass); **not run on real data** |
+| Rossmann data (`data/raw/`) | Downloaded and extracted (git-ignored) |
+| `cade/model.py`, `cade/audit.py`, `cade/adi.py` (ADI + Decision Engine), `run_pipeline.py` | Written and **run on real data** (`run_pipeline.py`); 18 tests pass |
 | Query layer, dashboard | Not started |
 | Git | `git init` done, no commits yet |
 
-## Resume steps
+## Real-data results (2026-11-04)
 
-1. Done: both small issues fixed and all 8 tests pass.
-2. Download the data: accept the competition rules at https://www.kaggle.com/c/rossmann-store-sales/data, then put `train.csv` and `store.csv` in `data/raw/`.
-3. Open Claude in VS Code in this folder and paste:
-
-   > Read STATUS.md and CADE_Report_235890284.pdf, then continue the CADE build from the first unfinished item in "Remaining work". Start by running the tests and fixing any failures.
+- 1,017,209 raw rows -> 844,338 after cleaning; 1,115 stores; 2013-01-01 to 2015-07-31; test starts 2015-01-24 (21% of rows).
+- **Promo share is exactly 0 on Saturday and Sunday**: promos are weekday-only, so weekend flips are unsupported (32% of non-promo rows).
+- Test metrics: XGBoost MAPE 10.78%, RMSE 1,167, R2 0.854 (target <= 15% met); linear baseline MAPE 13.00%, RMSE 1,307, R2 0.817.
+- First run without store-level features gave MAPE 15.57% (missed target). Error was concentrated on Sundays (MAPE 55%), because the model could not tell stores apart. Added `store_mean_sales` and `store_dow_mean_sales` (fitted on training dates only), not in report Table 4.1/4.2, so the report must list them.
+- ADI: min-max now clips each input at the 5th/95th percentile; without it 1,044 of 1,115 stores were Reliable. Now about 544 Reliable / 445 Mixed / 126 Unreliable. `low_sample` is nearly constant on the test window (about 72 promo days per store).
+- Mean modelled promo effect about 2,170 vs mean observed lift about 2,295.
 
 ## Remaining work
 
-Steps 2 to 4 are written and unit-tested on synthetic data; they still need a real-data run via `.venv/Scripts/python run_pipeline.py` (prints row counts, split, promo share by weekday, grid search, metrics, tier counts).
-
-1. Run `cade/data.py` and `cade/features.py` on the real data and check the row counts, date split and cap.
-2. Train XGBoost and the linear baseline: grid search from report 4.5, early stopping on a time-based validation split, MAPE, RMSE and R² on the test set against the MAPE <= 15% target, SHAP, and joblib output.
-3. Build the counterfactual audit (report 4.6).
-4. Build the ADI and Decision Engine (report 4.7, 4.8).
-5. Build the query layer with template fallback (report 4.9).
-6. Build the Streamlit dashboard with four tabs (report 4.10).
+1. Done: pipeline run on real data, metrics, audit, ADI, Decision Engine.
+2. Build the query layer with template fallback (report 4.9).
+3. Build the Streamlit dashboard with four tabs (report 4.10). Read `data/processed/*.csv` and `models/`.
+4. Update the final report with the differences and findings listed in this file.
 
 ## Decisions already made in the code
 
