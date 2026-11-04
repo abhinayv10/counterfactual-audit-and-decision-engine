@@ -13,7 +13,7 @@ Checkpoint: 2026-11-04. The spec is `CADE_Report_235890284.pdf`, a phase 1 repor
 | `.venv` | Installed (xgboost 3.4.1, pandas 3.1.0, scikit-learn 1.9.1, streamlit 1.66.1, shap 0.54.1) |
 | Rossmann data (`data/raw/`) | Downloaded and extracted (git-ignored) |
 | `cade/model.py`, `cade/audit.py`, `cade/adi.py` (ADI + Decision Engine), `run_pipeline.py` | Written and **run on real data** (`run_pipeline.py`); 18 tests pass |
-| `cade/query.py` (query layer + template fallback, optional `narrate` hook), `app.py` (4-tab Streamlit dashboard) | Written; 26 tests pass; app loads and responds with no errors in Streamlit's headless AppTest; **not yet inspected visually in a browser** |
+| `cade/query.py` (query layer + template fallback, optional `narrate` hook), `app.py`, `cade/ui.py`, `cade/summary.py` (redesigned four-tab Streamlit dashboard) | Written; 50 tests pass; every view and interaction driven in a real browser (Edge) with no errors |
 | Git | `git init` done, no commits yet |
 
 ## Real-data results (2026-11-04)
@@ -28,9 +28,18 @@ Checkpoint: 2026-11-04. The spec is `CADE_Report_235890284.pdf`, a phase 1 repor
 ## Remaining work
 
 1. Done: pipeline, audit, ADI, Decision Engine, query layer, dashboard (`streamlit run app.py`).
-2. Look at the dashboard in a browser and fix any layout problems.
-3. Update the final report with the differences and findings listed in this file.
-4. Optional: plug an LLM narrator into `answer(..., narrate=...)`; the template fallback already works without one.
+2. Update the final report with the differences and findings listed in this file, plus new dashboard screenshots. README.md and CADE_Presentation.pptx are written.
+3. Optional: plug an LLM narrator into `answer(..., narrate=...)`; the template fallback already works without one.
+4. Optional: make the Decision Engine's Mixed guidance mention direction. The dashboard already states the direction in its headline for each store.
+
+## Dashboard design notes
+
+- Tab names still match report Table 4.5. Visual references: Linear (dark canvas, panels, properties rail), Ramp (mono labels with value chips, search as the hero action), Stripe (two-tone headlines).
+- Inter and JetBrains Mono are bundled in `static/fonts/` so the demo works offline. Theme is in `.streamlit/config.toml`.
+- Styling targets Streamlit's DOM (`stButtonGroup`, `stLayoutWrapper`, `st-key-*`), tested on 1.66.1. `requirements.txt` is unpinned, so a Streamlit upgrade could break parts of the styling; pin it if the demo environment is rebuilt.
+- ADI tiers are relative (each input is scaled across stores), so the headline uses an absolute measure instead: the share of stores within 10% of their expected lift (19%).
+- `low_sample` never varies on the test window, so ADI effectively ranges from 20 to 100. Seven stores sit at the floor of 20; others only look tied because the table rounds.
+- "Actual lift" uses a baseline with no weekday-mix adjustment. `analysis/baseline_sensitivity.py` shows the store gap depends on it: stores within 10% go from 19% to 28-32% under alternatives, and store deviation tracks baseline mismatch (r = 0.74) more than model error (r = 0.46). Store 4's -28% is almost all baseline. Decision pending: adopt a same-weekday baseline, which changes the ADI, tiers, README and deck.
 
 ## Decisions already made in the code
 

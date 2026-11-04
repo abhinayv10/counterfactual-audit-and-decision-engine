@@ -67,6 +67,13 @@ def compute_adi(audit, test_only=True):
     return stats.reset_index()
 
 
+def score_breakdown(adi_table):
+    """ADI points each input costs a store. A store's ADI is 100 minus the row's sum."""
+    return pd.DataFrame(
+        {name: 100 * w * _minmax(adi_table[name]) for name, w in WEIGHTS.items()}
+    )
+
+
 def guidance(row):
     """Rule-based message for one store row from `compute_adi`."""
     if row["low_sample_flag"]:

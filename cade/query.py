@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from cade.summary import lift_gap
+
 PROCESSED_DIR = Path(__file__).resolve().parent.parent / "data" / "processed"
 NARRATE_TIMEOUT_SECONDS = 5
 
@@ -49,8 +51,9 @@ def parse_query(text):
 
 
 def _template(store, start, end, rows, adi_row):
-    observed, modelled = rows["observed_lift"].mean(), rows["modelled_effect"].mean()
-    deviation_pct = (observed - modelled) / modelled * 100
+    gap = lift_gap(rows)
+    observed, modelled = gap["actual"], gap["expected"]
+    deviation = "" if pd.isna(gap["gap"]) else f", a deviation of {gap['gap'] * 100:+.1f}%"
     days = len(rows)
     if days == 1:
         subject = f"Store {store}'s promotion on {start.date()}"
@@ -59,7 +62,7 @@ def _template(store, start, end, rows, adi_row):
     text = (
         f"{subject} produced an estimated lift of {observed:,.0f} units (observed, "
         f"{'average ' if days > 1 else ''}versus its recent non-promo baseline) against a "
-        f"modelled expectation of {modelled:,.0f}, a deviation of {deviation_pct:+.1f}%."
+        f"modelled expectation of {modelled:,.0f}{deviation}."
     )
     if not rows["is_test"].all():
         text += " Some of these days are in the model's training period, so the model had seen them."
@@ -104,11 +107,15 @@ def answer(text, audit, adi, narrate=None):
 
     start, end = query["start"], query["end"]
     if start is not None:
+        store_rows = rows
         rows = rows[(rows["Date"] >= start) & (rows["Date"] <= end)]
         if rows.empty:
-            return {"text": f"Store {store} has no audited promotion days between "
-                            f"{start.date()} and {end.date()}.",
-                    "rows": empty, "source": "template"}
+            message = (f"Store {store} has no audited promotion days between "
+                       f"{start.date()} and {end.date()}.")
+            asked_weekend = (pd.date_range(start, end).day_of_week >= 5).all()
+            if asked_weekend and (store_rows["Date"].dt.day_of_week < 5).all():
+                message += " This store's promotions only ran on weekdays."
+            return {"text": message, "rows": empty, "source": "template"}
     start, end = rows["Date"].min(), rows["Date"].max()
 
     adi_rows = adi[adi["Store"] == store]
