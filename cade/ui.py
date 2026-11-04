@@ -28,20 +28,24 @@ TIERS = {
 CSS = """
 <style>
 .stApp {
-  background:
+  --page-bg:
     radial-gradient(900px 420px at 18% -8%, rgba(57,135,229,.16), transparent 70%),
     radial-gradient(700px 380px at 92% -12%, rgba(217,89,38,.09), transparent 70%),
     #0d0d0d;
+  background: var(--page-bg);
 }
+[data-testid="stMain"] { overflow-x: clip; }
 header[data-testid="stHeader"] { background: transparent; height: 0; }
 [data-testid="stMainBlockContainer"] { max-width: 1200px; padding: 0 32px 96px; }
 [data-testid="stElementContainer"]:has(> [data-testid="stHtml"] > style) { display: none; }
 
 /* Top bar */
 [data-testid="stLayoutWrapper"]:has(> .st-key-topbar) { position: sticky; top: 0; z-index: 50; }
-.st-key-topbar {
-  padding: 14px 0; margin-bottom: 8px;
-  background: rgba(13,13,13,.78); backdrop-filter: blur(14px);
+.st-key-topbar { position: relative; padding: 14px 0; margin-bottom: 8px; }
+/* Full-bleed, and painted with the page gradient fixed to the viewport so it blends with the page behind it. */
+.st-key-topbar::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; right: -100vw;
+  background: var(--page-bg); background-attachment: fixed;
   border-bottom: 1px solid #2c2c2a;
 }
 .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
