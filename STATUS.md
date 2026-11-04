@@ -13,7 +13,7 @@ Checkpoint: 2026-11-04. The spec is `CADE_Report_235890284.pdf`, a phase 1 repor
 | `.venv` | Installed (xgboost 3.4.1, pandas 3.1.0, scikit-learn 1.9.1, streamlit 1.66.1, shap 0.54.1) |
 | Rossmann data (`data/raw/`) | Downloaded and extracted (git-ignored) |
 | `cade/model.py`, `cade/audit.py`, `cade/adi.py` (ADI + Decision Engine), `run_pipeline.py` | Written and **run on real data** (`run_pipeline.py`); 18 tests pass |
-| Query layer, dashboard | Not started |
+| `cade/query.py` (query layer + template fallback, optional `narrate` hook), `app.py` (4-tab Streamlit dashboard) | Written; 26 tests pass; app loads and responds with no errors in Streamlit's headless AppTest; **not yet inspected visually in a browser** |
 | Git | `git init` done, no commits yet |
 
 ## Real-data results (2026-11-04)
@@ -27,10 +27,10 @@ Checkpoint: 2026-11-04. The spec is `CADE_Report_235890284.pdf`, a phase 1 repor
 
 ## Remaining work
 
-1. Done: pipeline run on real data, metrics, audit, ADI, Decision Engine.
-2. Build the query layer with template fallback (report 4.9).
-3. Build the Streamlit dashboard with four tabs (report 4.10). Read `data/processed/*.csv` and `models/`.
-4. Update the final report with the differences and findings listed in this file.
+1. Done: pipeline, audit, ADI, Decision Engine, query layer, dashboard (`streamlit run app.py`).
+2. Look at the dashboard in a browser and fix any layout problems.
+3. Update the final report with the differences and findings listed in this file.
+4. Optional: plug an LLM narrator into `answer(..., narrate=...)`; the template fallback already works without one.
 
 ## Decisions already made in the code
 
