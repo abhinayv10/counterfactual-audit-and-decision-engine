@@ -36,8 +36,8 @@ All figures come from the held-out test period (2015-01-24 to 2015-07-31), which
 | XGBoost test error (MAPE) | **10.78%**, against a target of 15% or lower |
 | XGBoost RMSE / R² | 1,167 / 0.854 |
 | Linear baseline MAPE / RMSE / R² | 13.00% / 1,307 / 0.817 |
-| Estimated sales lift on promotion days | **+36%**, about 173M in extra sales over the test period |
-| Stores within 10% of their expected lift | **19%** (28 to 32% under alternative baselines, [see below](#how-far-to-trust-the-results)) |
+| Model-estimated sales lift on promotion days | **+36%**, about 173M in extra sales over the test period |
+| Stores within 10% of their expected lift | **19%** (27.5 to 31.5% under alternative baselines, [see below](#how-far-to-trust-the-results)) |
 | ADI tiers | 544 Reliable, 445 Mixed, 126 Unreliable |
 | Automated tests | 50 passing |
 
@@ -396,7 +396,6 @@ Treat a store's gap as a signal to investigate, not a verdict on its promotions.
 ├── data/processed/              Pipeline outputs
 ├── models/                      Trained models
 ├── CADE_Presentation.pptx       Project presentation
-├── CADE_Report_235890284.pdf    Phase 1 project report
 └── STATUS.md                    Build notes, decisions and open items
 ```
 
@@ -462,7 +461,7 @@ Treat a store's gap as a signal to investigate, not a verdict on its promotions.
 6. T. Chen and C. Guestrin, "XGBoost: A Scalable Tree Boosting System," *Proc. 22nd ACM SIGKDD*, pp. 785–794, 2016.
 7. S. M. Lundberg and S. I. Lee, "A Unified Approach to Interpreting Model Predictions," *NeurIPS*, vol. 30, pp. 4765–4774, 2017.
 
-The full reference list is in the [project report](CADE_Report_235890284.pdf).
+The full reference list is in the phase 1 project report, which is not included in this repository.
 
 ## Project details
 
