@@ -8,3 +8,13 @@ rossmann-store-sales.zip
 ~$*
 CADE_Presentation.pptx
 CADE_Presentation_Short.pptx
+
+# Personal report and presentation files (not part of the code)
+CADE_Final_Report_*
+CADE_Presentation.pdf
+*Report.pdf
+
+# Local tool and planning files
+CLAUDE.md
+PLAN.md
+.claude/
